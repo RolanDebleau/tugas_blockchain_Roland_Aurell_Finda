@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>ChainCert P2P - Node {{ hostname }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold text-primary mb-0">ChainCert Multi-Node Blockchain ({{ hostname }})</h3>
+            <small class="text-muted">Sistem Validasi & Konsensus Terdistribusi Antar-VM</small>
+        </div>
+        <div>
+            <a href="/" class="btn btn-outline-dark me-1">Cek Validasi Lokal</a>
+            <a href="/sync_chain" class="btn btn-success">Sinkronisasi / Konsensus P2P</a>
+        </div>
+    </div>
+
+    <div class="alert {{ 'alert-success' if is_valid else 'alert-danger' }} fw-bold">{{ status_msg }}</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}<div class="alert alert-{{ cat }}">{{ msg }}</div>{% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <form action="/connect_node" method="POST" class="d-flex gap-2">
+                <input type="text" name="node_address" class="form-control" placeholder="IP Peer (misal: 192.168.210.4:5000)" required>
+                <button type="submit" class="btn btn-secondary text-nowrap">Hubungkan Peer</button>
+            </form>
+            <span class="text-muted small"><strong>Peer Terhubung:</strong> {{ nodes if nodes else 'Belum ada peer' }}</span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-primary text-white fw-bold">1. Input Dokumen Baru (Mining Block)</div>
+                <div class="card-body">
+                    <form action="/mine_block" method="POST">
+                        <input type="text" name="nomor_dokumen" class="form-control mb-2" placeholder="Nomor Dokumen (UNSOED/FT/2026/001)" required>
+                        <input type="text" name="nama_pemilik" class="form-control mb-2" placeholder="Nama Pemilik (Gerard Roland)" required>
+                        <input type="text" name="keterangan" class="form-control mb-3" placeholder="Keterangan (Lulus Keamanan Jaringan)" required>
+                        <button type="submit" class="btn btn-primary w-100">Mining & Simpan ke Blockchain</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 border-danger">
+                <div class="card-header bg-danger text-white fw-bold">2. Simulasi Manipulasi Data (Tampering)</div>
+                <div class="card-body">
+                    <form action="/tamper_block" method="POST">
+                        <input type="number" name="block_index" min="1" max="{{ chain|length }}" value="2" class="form-control mb-2" required>
+                        <input type="text" name="new_nama" class="form-control mb-3" placeholder="Ubah Nama Pemilik Menjadi (Ilegal)" required>
+                        <button type="submit" class="btn btn-outline-danger w-100">Ubah Data Tanpa Mining Ulang</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Ledger Tersimpan ({{ chain|length }} Block)</h5>
+    {% for block in chain %}
+    <div class="card mb-2 shadow-sm">
+        <div class="card-header d-flex justify-content-between small">
+            <strong>Block #{{ block.index }}</strong>
+            <span>{{ block.timestamp | datetimeformat }} | Nonce: {{ block.proof }}</span>
+        </div>
+        <div class="card-body small">
+            <p class="mb-1"><strong>Data:</strong> {{ block.data }}</p>
+            <p class="mb-1 text-secondary"><strong>Previous Hash:</strong> <code>{{ block.previous_hash }}</code></p>
+            <p class="mb-0 text-success"><strong>Current Hash:</strong> <code>{{ block.hash }}</code></p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>
